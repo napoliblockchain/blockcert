@@ -21,8 +21,10 @@ export async function ensureRegistryNode(ethereum, chain, registry, onUpdating =
   onUpdating()
   try {
     await ethereum.request({ method: 'wallet_addEthereumChain', params: [chain] })
-  } catch {
-    return false // rejected or unsupported: manual steps
+  } catch (error) {
+    // Rejected, or refused by the wallet (e.g. a different currency symbol on the existing network): manual steps.
+    console.warn('wallet_addEthereumChain failed', error && error.code, error && error.message)
+    return false
   }
   return hasCode(ethereum, registry)
 }
