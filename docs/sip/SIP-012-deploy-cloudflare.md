@@ -108,7 +108,10 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
    - typecheck, test, audit;
    - smoke test con URL e origine di staging;
    - certificazione vera con MetaMask tramite il proxy.
-10. **Produzione:** passi 7-8 con `--env production`.
+10. **Produzione:**
+    - migration prima del deploy (`npm run db:migrate:production`);
+    - il Worker non esiste finché non lo si pubblica, e `wrangler secret put` lo creerebbe vuoto: i secret stanno in `.secrets/production.json` (permessi 600, escluso da git, `NONCE_SECRET` generato a parte, token letto dal file locale) e salgono col primo deploy: `npx wrangler deploy --env production --secrets-file .secrets/production.json`;
+    - dopo il primo deploy il file si cancella; le rotazioni successive usano `wrangler secret put`.
 11. **Backup del D1:** `npx wrangler d1 export blockcert --env production --remote --output <file>.sql`, file conservato fuori dal repository.
 
 ## Verifica repository
@@ -142,5 +145,7 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
   - prima tx bloccata per il nonce della catena locale (vedi note); dopo la pulizia dell'attività, certificazione confermata;
   - attestato PDF e verifica pubblica ok.
 - **Resta da fare:**
-  - produzione: secret (passo 6), migration (passo 8) e deploy (passo 10), quest'ultimo dopo il dominio personalizzato;
+  - D1 di produzione: migration applicate (13 tabelle, tipo di sistema presente, nessun utente);
+  - secret di produzione pronti in `.secrets/production.json`, verificati con `wrangler deploy --dry-run`;
+  - produzione: primo deploy (passo 10) dopo il dominio personalizzato;
   - backup (passo 11).

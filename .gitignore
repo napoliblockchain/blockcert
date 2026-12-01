@@ -31,3 +31,6 @@ lerna-debug.log*
 
 # misc
 .DS_Store
+
+# secrets for the first deploy of an environment (SIP-012)
+.secrets/
