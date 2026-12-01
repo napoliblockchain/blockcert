@@ -133,6 +133,7 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
   - D1 creati (staging e produzione), migration di staging applicate;
   - Caddy della VPS chain aggiornato dall'utente e verificato (anche la VPS app napay raggiunge l'RPC);
   - registry di staging `0x4dad24f7ff11668da3e367f3f79667d94eafcd9e` (blocco 118173, owner dell'utente, `contracts/deployments/2118-staging.json`).
+  - registry di produzione `0x68258089c17bb10cf700ecc9d63aa35ec2d4894b` (blocco 122797, stesso owner, `contracts/deployments/2118-production.json`), owner verificato sulla chain.
 - **Smoke test sullo staging, tutti ok:**
   - login, tipi documento, ricerca;
   - proxy RPC: una certificazione vera inviata da Cloudflare attraverso il proxy e confermata sulla 2118.
@@ -141,5 +142,5 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
   - prima tx bloccata per il nonce della catena locale (vedi note); dopo la pulizia dell'attività, certificazione confermata;
   - attestato PDF e verifica pubblica ok.
 - **Resta da fare:**
-  - produzione (passi 5-8 e 10 con `production`);
+  - produzione: secret (passo 6), migration (passo 8) e deploy (passo 10), quest'ultimo dopo il dominio personalizzato;
   - backup (passo 11).
