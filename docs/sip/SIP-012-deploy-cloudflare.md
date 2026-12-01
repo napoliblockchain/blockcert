@@ -70,6 +70,8 @@ Il Worker oggi gira solo in locale. Per l'esercizio servono un database D1 remot
   - se il wallet conosce già la 2118 con un altro RPC, la catena non viene riaggiunta e il registry non si trova;
   - prima di firmare l'app controlla il codice del registry tramite il wallet. Se manca, chiede al wallet di aggiungere l'RPC del proxy alla rete esistente (MetaMask propone l'aggiornamento della rete), poi ricontrolla;
   - se l'utente rifiuta, compaiono le istruzioni manuali (`public/js/walletNode.js`, `test/walletNode.test.ts`).
+  - il wallet rifiuta l'aggiornamento senza popup se la rete esistente ha un altro simbolo della valuta. BlockCert usa `ETH` come napay (`WALLET_CHAIN_SYMBOL`); TTS è un token ERC-20 a 2 decimali, non la moneta nativa. Il motivo del rifiuto finisce nella console del browser;
+  - provato con MetaMask (2026-12-01): popup di aggiornamento della rete, poi certificazione confermata.
 - **Nonce dalla catena locale (solo sviluppo):** la Besu napay locale usa lo stesso chainId 2118. MetaMask calcola il nonce anche dalla propria cronologia, quindi può inviare allo staging un nonce già usato in locale. La tx resta nel pool senza conferma e la richiesta scade da sola. Rimedio: in MetaMask cancellare i dati dell'attività (nelle versioni recenti in Impostazioni → Developer options, nelle precedenti in Avanzate). Gli utenti reali non hanno la catena locale.
 - **Explorer:** nessun explorer pubblico per la 2118. I link alle transazioni aprono la pagina di verifica di BlockCert (`explorerTxUrl`), che è anche l'URL proposto a MetaMask come explorer.
 - **Configurazione:** finché il registry di un ambiente è l'indirizzo zero, la catena risulta disabilitata (fail secure).
