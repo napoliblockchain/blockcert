@@ -66,8 +66,9 @@
   - CORS: preflight e POST dall'origine di MetaMask accettati (204/200), origine estranea 403 sia in POST sia in preflight, richieste senza `Origin` (Worker, script) 200;
   - `npm run contracts:deploy-napay-dev`: registry `0x3c2193bcb75e56eeab984fcb61d205bda15986b6` deployato con gas a zero da una chiave usa e getta senza saldo, certificazione di prova confermata;
   - `npm run test:integration`: adapter EVM verificato contro la Besu napay (SIP-004).
+- Accesso RPC alla 2118 di produzione (decisione dell'utente del 2026-12-01, dettagli in SIP-012): token Bearer verso Caddy per il Worker, proxy filtrato `/rpc/eip155:2118` del Worker per il browser. Codice e Caddy pronti e verificati in locale.
 - Resta da fare:
-  - accesso RPC alla 2118 di produzione per Worker e browser;
+  - applicare la modifica di Caddy sulla VPS chain e deployare i registry (SIP-012);
   - deploy di produzione (SIP-012);
   - prova con MetaMask reale e gas a zero (SIP-005);
   - explorer (vedi note).

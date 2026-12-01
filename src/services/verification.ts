@@ -1,4 +1,4 @@
-import { adapterFor, chainsFromEnv, explorerTxLink, findEnabledChain, rpcUrlFor } from '../chains'
+import { adapterFor, chainsFromEnv, explorerTxLink, findEnabledChain, rpcEndpointFor } from '../chains'
 import type { ChainConfig, OnChainCertification, TxInspection } from '../chains/types'
 import type { AppEnv } from '../env'
 
@@ -97,11 +97,11 @@ export async function verifyOnChain(
     return { ok: false, reason: 'chain_not_enabled' }
   }
   const adapter = adapterFor(chain)
-  const rpcUrl = rpcUrlFor(chain, env)
+  const rpc = rpcEndpointFor(chain, env)
 
-  const inspection = await adapter.inspectTx(chain, rpcUrl, input.txHash)
+  const inspection = await adapter.inspectTx(chain, rpc, input.txHash)
   const onChain = needsRegistryRead(inspection, input.documentHash, chain)
-    ? await adapter.readCertification(chain, rpcUrl, {
+    ? await adapter.readCertification(chain, rpc, {
         documentHash: input.documentHash,
         certifier: (inspection as Extract<TxInspection, { state: 'included' }>).from,
       })
@@ -114,9 +114,9 @@ export async function verifyOnChain(
 
   // Failed duplicate: look for the tx that certified the document for the same wallet.
   if (included !== null && isFailedCertificationOf(inspection, input.documentHash, chain)) {
-    const existing = await adapter.readCertification(chain, rpcUrl, { documentHash: input.documentHash, certifier: included.from })
+    const existing = await adapter.readCertification(chain, rpc, { documentHash: input.documentHash, certifier: included.from })
     if (existing.certified && existing.certifiedAt !== null) {
-      originalTxHash = await adapter.findCertificationTx(chain, rpcUrl, {
+      originalTxHash = await adapter.findCertificationTx(chain, rpc, {
         documentHash: input.documentHash,
         certifier: included.from,
         certifiedAt: existing.certifiedAt,

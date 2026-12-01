@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { ChainConfig } from './types'
+import type { ChainConfig, RpcEndpoint } from './types'
 
 /**
  * Allowlist of chains, read from the CHAINS variable in wrangler.jsonc
@@ -33,6 +33,8 @@ const chainSchema = z
     name: z.string().min(1).max(80),
     testnet: z.boolean(),
     rpcSecret: z.string().regex(/^RPC_URL_[A-Z0-9_]{1,40}$/),
+    rpcAuthSecret: z.string().regex(/^RPC_AUTH_[A-Z0-9_]{1,40}$/).optional(),
+    rpcProxy: z.boolean().optional(),
     registryAddress: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
     explorerTxUrl: z.string().regex(/^https:\/\/[^\s]+\{tx\}[^\s]*$/),
     minConfirmations: z.number().int().min(0).max(1000),
@@ -81,6 +83,9 @@ export function findEnabledChain(id: string, chains: readonly ChainConfig[]): Ch
   return enabledChains(chains).find((chain) => chain.id === id) ?? null
 }
 
+/** Minimum length of an RPC bearer token (e.g. `openssl rand -hex 32` = 64 chars). */
+const MIN_RPC_TOKEN_LENGTH = 32
+
 /**
  * Resolves the RPC URL from Worker secrets. Throws if missing (fail secure).
  * https is required, except for loopback hosts (local development node behind the
@@ -95,6 +100,22 @@ export function rpcUrlFor(chain: ChainConfig, env: object): string {
     throw new Error(`RPC secret ${chain.rpcSecret} must be an https URL (http only on loopback)`)
   }
   return value
+}
+
+/**
+ * URL plus auth header for the node. A chain that declares rpcAuthSecret without a valid
+ * secret throws (fail secure: never call the node unauthenticated by mistake).
+ */
+export function rpcEndpointFor(chain: ChainConfig, env: object): RpcEndpoint {
+  const url = rpcUrlFor(chain, env)
+  if (chain.rpcAuthSecret === undefined) {
+    return { url, headers: {} }
+  }
+  const token = (env as Record<string, unknown>)[chain.rpcAuthSecret]
+  if (typeof token !== 'string' || token.length < MIN_RPC_TOKEN_LENGTH || !/^[\x21-\x7e]+$/.test(token)) {
+    throw new Error(`RPC secret ${chain.rpcAuthSecret} is missing or too short`)
+  }
+  return { url, headers: { authorization: `Bearer ${token}` } }
 }
 
 export function explorerTxLink(chain: ChainConfig, txHash: string): string {

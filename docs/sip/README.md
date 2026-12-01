@@ -18,7 +18,7 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 | [SIP-009](SIP-009-toolchain-deploy-contratto.md) | Toolchain, test e script di deploy del contratto | Smart contract | ✅ Completato |
 | [SIP-010](SIP-010-chain-tts-poa.md) | Uso della chain POA TTS (chainId 2118) | Blockchain / Infrastruttura | 🔄 In corso |
 | [SIP-011](SIP-011-ambiente-locale.md) | Ambiente di sviluppo locale (blockcert.local) | Sviluppo | ✅ Completato |
-| [SIP-012](SIP-012-deploy-cloudflare.md) | Deploy su Cloudflare | Deploy | 📋 Aperto |
+| [SIP-012](SIP-012-deploy-cloudflare.md) | Deploy su Cloudflare | Deploy | 🔄 In corso |
 | [SIP-013](SIP-013-attestato-pdf.md) | Attestato PDF della certificazione | Certificazione / Verifica | ✅ Completato |
 | [SIP-014](SIP-014-ricerca-certificazioni.md) | Ricerca delle certificazioni | Certificazione | ✅ Completato |
 
@@ -32,6 +32,7 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 - Verifica pubblica, senza login (SIP-007), con attesa di 60 secondi tra due controlli dello stesso client.
 - Tipi documento per utente più "Generic" di sistema (tradotto nell'interfaccia); nomi unici senza distinzione maiuscole/minuscole, massimo 50 per utente (SIP-008).
 - Un documento già certificato (o in conferma) dallo stesso wallet non crea una nuova richiesta: il contratto ne accetta una sola (SIP-005).
+- Cloudflare: staging e produzione su `workers.dev`, chain 2118 di produzione; Worker verso il nodo con token Bearer, MetaMask tramite il proxy RPC filtrato del Worker; un registry per ambiente con owner dell'utente (SIP-012).
 - Ricerca delle certificazioni per titolo, tipo, stato, catena, hash e intervallo di date della richiesta in UTC (SIP-014).
 - Attestato PDF sobrio, non in stile notarile, generato nel browser, con titolo sempre presente e lingua dell'interfaccia (SIP-013).
 - Contratto compilato per EVM `london`, con Foundry da immagine Docker fissata (SIP-009).
@@ -40,8 +41,7 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 
 ## Decisioni aperte
 
-- Accesso RPC alla chain 2118 di produzione per Worker e browser (SIP-010).
 - Explorer: per ora la pagina di verifica mostra i dati della transazione (decisione dell'utente); Blockscout di napay quando sarà pronto (SIP-010).
-- Catene di produzione, owner multisig e deploy deterministico del contratto (SIP-012).
+- Alert sugli eventi del contratto, procedura di pausa, dominio personalizzato, deploy deterministico (SIP-012).
 - Supporto agli smart wallet ERC-1271 (SIP-002).
 - Marca temporale qualificata eIDAS sull'hash, per valore legale di data certa: rimandata (SIP-013).

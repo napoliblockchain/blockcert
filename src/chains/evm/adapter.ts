@@ -10,14 +10,16 @@ import {
   type Hex,
   type PublicClient,
 } from 'viem'
-import type { ChainAdapter, ChainConfig, OnChainCertification, TxInspection, WalletTxRequest } from '../types'
+import type { ChainAdapter, ChainConfig, OnChainCertification, RpcEndpoint, TxInspection, WalletTxRequest } from '../types'
 import { blockCertRegistryAbi, documentCertifiedEvent } from './blockCertRegistryAbi'
 import { isSha256Hex } from '../../lib/hash'
 
 const RPC_TIMEOUT_MS = 10_000
 
-function client(rpcUrl: string): PublicClient {
-  return createPublicClient({ transport: http(rpcUrl, { timeout: RPC_TIMEOUT_MS, retryCount: 1 }) })
+function client(endpoint: RpcEndpoint): PublicClient {
+  return createPublicClient({
+    transport: http(endpoint.url, { timeout: RPC_TIMEOUT_MS, retryCount: 1, fetchOptions: { headers: { ...endpoint.headers } } }),
+  })
 }
 
 function toBytes32(documentHash: string): Hex {
@@ -104,11 +106,11 @@ export const evmAdapter: ChainAdapter = {
     return tx
   },
 
-  async inspectTx(_chain, rpcUrl, txHash): Promise<TxInspection> {
+  async inspectTx(_chain, endpoint, txHash): Promise<TxInspection> {
     if (!this.isValidTxHash(txHash)) {
       throw new Error('Invalid tx hash')
     }
-    const rpc = client(rpcUrl)
+    const rpc = client(endpoint)
     const hash = txHash as Hex
 
     const tx = await rpc.getTransaction({ hash }).catch(() => null)
@@ -133,12 +135,12 @@ export const evmAdapter: ChainAdapter = {
     }
   },
 
-  async findCertificationTx(chain, rpcUrl, { documentHash, certifier, certifiedAt }) {
+  async findCertificationTx(chain, endpoint, { documentHash, certifier, certifiedAt }) {
     const account = normalizeAddress(certifier)
     if (account === null || !Number.isSafeInteger(certifiedAt) || certifiedAt <= 0) {
       return null
     }
-    const rpc = client(rpcUrl)
+    const rpc = client(endpoint)
     // RPC nodes cap eth_getLogs ranges (Besu: 5000 blocks), so locate the block first:
     // binary search for the first block with timestamp >= certifiedAt (~log2(head) calls).
     const target = BigInt(certifiedAt)
@@ -166,12 +168,12 @@ export const evmAdapter: ChainAdapter = {
     return hash ? hash.toLowerCase() : null
   },
 
-  async readCertification(chain, rpcUrl, { documentHash, certifier }): Promise<OnChainCertification> {
+  async readCertification(chain, endpoint, { documentHash, certifier }): Promise<OnChainCertification> {
     const account = normalizeAddress(certifier)
     if (account === null) {
       throw new Error('Invalid certifier address')
     }
-    const rpc = client(rpcUrl)
+    const rpc = client(endpoint)
     const common = { address: chain.registryAddress, abi: blockCertRegistryAbi } as const
     const args = [toBytes32(documentHash), account as Hex] as const
 

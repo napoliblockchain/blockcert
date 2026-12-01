@@ -8,6 +8,9 @@
 
 export type Namespace = 'eip155'
 
+/** Where and how to call a node: URL from a secret, optional auth header (SIP-012). */
+export type RpcEndpoint = { url: string; headers: Readonly<Record<string, string>> }
+
 export type ChainConfig = {
   /** CAIP-2 id, e.g. "eip155:11155111". */
   id: string
@@ -18,6 +21,16 @@ export type ChainConfig = {
   testnet: boolean
   /** Name of the Worker secret holding the RPC URL (never the URL itself). */
   rpcSecret: string
+  /**
+   * Name of the Worker secret holding a bearer token for the node (Caddy checks it in front of
+   * the RPC, besides the IP allowlist). Omitted = no auth header (local development).
+   */
+  rpcAuthSecret?: string
+  /**
+   * Public /rpc/<chain id> endpoint of the Worker for the user's wallet (SIP-012): reads plus
+   * certify() transactions of linked wallets only. Off by default.
+   */
+  rpcProxy?: boolean
   registryAddress: `0x${string}`
   /** Explorer tx URL template, `{tx}` is replaced by the tx hash. */
   explorerTxUrl: string
@@ -82,11 +95,11 @@ export interface ChainAdapter {
 
   buildCertifyTx(chain: ChainConfig, input: { from: string; documentHash: string }): WalletTxRequest
 
-  inspectTx(chain: ChainConfig, rpcUrl: string, txHash: string): Promise<TxInspection>
+  inspectTx(chain: ChainConfig, rpc: RpcEndpoint, txHash: string): Promise<TxInspection>
 
   readCertification(
     chain: ChainConfig,
-    rpcUrl: string,
+    rpc: RpcEndpoint,
     input: { documentHash: string; certifier: string },
   ): Promise<OnChainCertification>
 
@@ -98,7 +111,7 @@ export interface ChainAdapter {
    */
   findCertificationTx(
     chain: ChainConfig,
-    rpcUrl: string,
+    rpc: RpcEndpoint,
     input: { documentHash: string; certifier: string; certifiedAt: number },
   ): Promise<string | null>
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { enabledChains, explorerTxLink, findEnabledChain, parseChains, rpcUrlFor } from '../src/chains/registry'
+import { enabledChains, explorerTxLink, findEnabledChain, parseChains, rpcEndpointFor, rpcUrlFor } from '../src/chains/registry'
 import type { ChainConfig } from '../src/chains/types'
 
 const valid = {
@@ -89,5 +89,31 @@ describe('rpcUrlFor', () => {
     expect(() => rpcUrlFor(chain, { RPC_URL_TEST: 'http://rpc.example' })).toThrow()
     expect(() => rpcUrlFor(chain, { RPC_URL_TEST: 'http://127.0.0.1.evil.test' })).toThrow()
     expect(() => rpcUrlFor(chain, { RPC_URL_TEST: 'ftp://127.0.0.1' })).toThrow()
+  })
+})
+
+describe('rpcEndpointFor', () => {
+  const token = 't'.repeat(64)
+  it('adds no header when the chain has no auth secret', () => {
+    const chain = parseChains([valid])[0] as ChainConfig
+    expect(rpcEndpointFor(chain, { RPC_URL_TEST: 'https://rpc.example' })).toEqual({ url: 'https://rpc.example', headers: {} })
+  })
+  it('sends the bearer token when the chain declares one', () => {
+    const chain = parseChains([{ ...valid, rpcAuthSecret: 'RPC_AUTH_TEST', rpcProxy: true }])[0] as ChainConfig
+    expect(chain.rpcProxy).toBe(true)
+    expect(rpcEndpointFor(chain, { RPC_URL_TEST: 'https://rpc.example', RPC_AUTH_TEST: token })).toEqual({
+      url: 'https://rpc.example',
+      headers: { authorization: `Bearer ${token}` },
+    })
+  })
+  it('fails secure when the declared token is missing, short or not printable', () => {
+    const chain = parseChains([{ ...valid, rpcAuthSecret: 'RPC_AUTH_TEST' }])[0] as ChainConfig
+    const env = { RPC_URL_TEST: 'https://rpc.example' }
+    expect(() => rpcEndpointFor(chain, env)).toThrow()
+    expect(() => rpcEndpointFor(chain, { ...env, RPC_AUTH_TEST: 'short' })).toThrow()
+    expect(() => rpcEndpointFor(chain, { ...env, RPC_AUTH_TEST: `${token}\r\nx-evil: 1` })).toThrow()
+  })
+  it('refuses an auth secret name outside the RPC_AUTH_ prefix', () => {
+    expect(quiet(() => parseChains([{ ...valid, rpcAuthSecret: 'NONCE_SECRET' }]))).toEqual([])
   })
 })

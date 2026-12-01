@@ -27,6 +27,18 @@
       "name": "VERIFY_RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 30, "period": 60 }
+    },
+    // Wallet RPC proxy (SIP-012): calls per IP (wallets poll the block number)...
+    {
+      "name": "RPC_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 300, "period": 60 }
+    },
+    // ...and certify() txs per sending wallet.
+    {
+      "name": "RPC_TX_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 10, "period": 60 }
     }
   ],
 
@@ -61,6 +73,8 @@
         "enabled": true,
         // Proposed to MetaMask: the local chain bridge (npm run chain:up).
         "walletRpcUrl": "http://127.0.0.1:8545",
+        // Wallet RPC proxy (SIP-012) also on /rpc/eip155:2118 in development, for its tests.
+        "rpcProxy": true,
         "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
         // Besu with min-gas-price 0: certifications cost nothing.
         "legacyGasPrice": "0x0"
@@ -80,5 +94,106 @@
     "local_protocol": "http",
     "host": "blockcert.local",
     "upstream_protocol": "https"
+  },
+
+  // Cloudflare environments (SIP-012). Bindings and vars are not inherited from the top level,
+  // which stays the local development configuration. Secrets per environment:
+  // NONCE_SECRET, RPC_URL_TTS, RPC_AUTH_TTS (`wrangler secret put <NAME> --env <env>`).
+  // Separate D1 and separate registry contract per environment.
+  "env": {
+    "staging": {
+      "name": "blockcert-staging",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "blockcert-staging",
+          // Filled in after `wrangler d1 create blockcert-staging` (SIP-012).
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        { "name": "VERIFY_RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } },
+        { "name": "RPC_RATE_LIMITER", "namespace_id": "2002", "simple": { "limit": 300, "period": 60 } },
+        { "name": "RPC_TX_RATE_LIMITER", "namespace_id": "2003", "simple": { "limit": 10, "period": 60 } }
+      ],
+      "vars": {
+        "APP_NAME": "BlockCert",
+        "DEFAULT_LOCALE": "en",
+        "VERIFY_COOLDOWN_SECONDS": 60,
+        "ADMIN_ADDRESSES": "",
+        "CHAINS": [
+          {
+            "id": "eip155:2118",
+            "namespace": "eip155",
+            "chainId": 2118,
+            "name": "TTS POA",
+            "testnet": true,
+            "rpcSecret": "RPC_URL_TTS",
+            // Bearer token checked by Caddy in front of the node, besides the IP allowlist.
+            "rpcAuthSecret": "RPC_AUTH_TTS",
+            // Zero address = chain disabled until the staging registry is deployed.
+            "registryAddress": "0x0000000000000000000000000000000000000000",
+            // No public explorer yet: transactions open in the BlockCert verification page.
+            "explorerTxUrl": "https://blockcert-staging.ACCOUNT-SUBDOMAIN.workers.dev/verify?chain=eip155:2118&tx={tx}",
+            "minConfirmations": 1,
+            "enabled": true,
+            // MetaMask talks to the Worker's filtered proxy, never to the node.
+            "rpcProxy": true,
+            "walletRpcUrl": "https://blockcert-staging.ACCOUNT-SUBDOMAIN.workers.dev/rpc/eip155:2118",
+            "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
+            "legacyGasPrice": "0x0"
+          }
+        ]
+      }
+    },
+    "production": {
+      "name": "blockcert",
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "blockcert",
+          // Filled in after `wrangler d1 create blockcert` (SIP-012).
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "ratelimits": [
+        { "name": "VERIFY_RATE_LIMITER", "namespace_id": "3001", "simple": { "limit": 30, "period": 60 } },
+        { "name": "RPC_RATE_LIMITER", "namespace_id": "3002", "simple": { "limit": 300, "period": 60 } },
+        { "name": "RPC_TX_RATE_LIMITER", "namespace_id": "3003", "simple": { "limit": 10, "period": 60 } }
+      ],
+      "vars": {
+        "APP_NAME": "BlockCert",
+        "DEFAULT_LOCALE": "en",
+        "VERIFY_COOLDOWN_SECONDS": 60,
+        "ADMIN_ADDRESSES": "",
+        "CHAINS": [
+          {
+            "id": "eip155:2118",
+            "namespace": "eip155",
+            "chainId": 2118,
+            "name": "TTS POA",
+            "testnet": false,
+            "rpcSecret": "RPC_URL_TTS",
+            // Bearer token checked by Caddy in front of the node, besides the IP allowlist.
+            "rpcAuthSecret": "RPC_AUTH_TTS",
+            // Zero address = chain disabled until the production registry is deployed.
+            "registryAddress": "0x0000000000000000000000000000000000000000",
+            // No public explorer yet: transactions open in the BlockCert verification page.
+            "explorerTxUrl": "https://blockcert.ACCOUNT-SUBDOMAIN.workers.dev/verify?chain=eip155:2118&tx={tx}",
+            "minConfirmations": 1,
+            "enabled": true,
+            // MetaMask talks to the Worker's filtered proxy, never to the node.
+            "rpcProxy": true,
+            "walletRpcUrl": "https://blockcert.ACCOUNT-SUBDOMAIN.workers.dev/rpc/eip155:2118",
+            "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
+            "legacyGasPrice": "0x0"
+          }
+        ]
+      }
+    }
   }
 }

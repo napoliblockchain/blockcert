@@ -12,6 +12,7 @@ import { authRoutes } from './routes/auth'
 import { certificationRoutes } from './routes/certifications'
 import { chainRoutes } from './routes/chains'
 import { documentTypeRoutes } from './routes/documentTypes'
+import { rpcRoutes } from './routes/rpc'
 import { verifyRoutes } from './routes/verify'
 import { walletRoutes } from './routes/wallet'
 
@@ -30,6 +31,7 @@ app.route('/wallet', walletRoutes)
 app.route('/certifications', certificationRoutes)
 app.route('/verify', verifyRoutes)
 app.route('/document-types', documentTypeRoutes)
+app.route('/rpc', rpcRoutes)
 
 app.notFound((c) => c.json({ ok: false, error: t(c.get('locale') ?? 'en', 'Page not found.') }, 404))
 

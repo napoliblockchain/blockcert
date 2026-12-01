@@ -1,4 +1,4 @@
-import { adapterFor, rpcUrlFor } from '../chains'
+import { adapterFor, rpcEndpointFor } from '../chains'
 import type { ChainConfig } from '../chains/types'
 import type { AppEnv } from '../env'
 import { isUniqueViolation } from '../lib/db'
@@ -20,12 +20,12 @@ export async function findExistingCertification(
   walletAddress: string,
 ): Promise<ExistingCertification> {
   const adapter = adapterFor(chain)
-  const rpcUrl = rpcUrlFor(chain, env)
-  const onChain = await adapter.readCertification(chain, rpcUrl, { documentHash, certifier: walletAddress })
+  const rpc = rpcEndpointFor(chain, env)
+  const onChain = await adapter.readCertification(chain, rpc, { documentHash, certifier: walletAddress })
   if (!onChain.certified || onChain.certifiedAt === null) {
     return { certified: false }
   }
-  const txHash = await adapter.findCertificationTx(chain, rpcUrl, {
+  const txHash = await adapter.findCertificationTx(chain, rpc, {
     documentHash,
     certifier: walletAddress,
     certifiedAt: onChain.certifiedAt,

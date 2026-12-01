@@ -6,7 +6,8 @@
     "deploy": "wrangler deploy --minify",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
     "db:migrate:local": "wrangler d1 migrations apply blockcert --local",
-    "db:migrate:remote": "wrangler d1 migrations apply blockcert --remote",
+    "db:migrate:staging": "wrangler d1 migrations apply blockcert-staging --env staging --remote",
+    "db:migrate:production": "wrangler d1 migrations apply blockcert --env production --remote",
     "typecheck": "tsc && tsc -p test",
     "test": "vitest run --exclude test/integration/**",
     "vendor:sync": "node scripts/vendor-sync.mjs",
@@ -16,7 +17,8 @@
     "chain:up": "bash scripts/chain-up.sh",
     "chain:down": "docker compose -f dev/chain-bridge/compose.yml down",
     "test:integration": "vitest run test/integration",
-    "contracts:deploy-napay-dev": "FORGE_NETWORK=napay_local_chain bash scripts/forge.sh \"sh script/deploy-napay-dev.sh\""
+    "contracts:deploy-napay-dev": "FORGE_NETWORK=napay_local_chain bash scripts/forge.sh \"sh script/deploy-napay-dev.sh\"",
+    "contracts:deploy-2118": "bash scripts/forge.sh \"sh script/deploy-2118.sh\""
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",

@@ -10,7 +10,7 @@ import type { ChainConfig } from '../../src/chains/types'
  * contracts/script/deploy-napay-dev.sh in INTEGRATION_* env vars.
  */
 const env = process.env
-const rpc = env.INTEGRATION_RPC_URL ?? 'http://127.0.0.1:8545'
+const rpc = { url: env.INTEGRATION_RPC_URL ?? 'http://127.0.0.1:8545', headers: {} }
 const registry = env.INTEGRATION_REGISTRY ?? ''
 const certifier = (env.INTEGRATION_CERTIFIER ?? '').toLowerCase()
 const testHash = env.INTEGRATION_TEST_HASH ?? ''

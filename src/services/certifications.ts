@@ -1,4 +1,4 @@
-import { adapterFor, chainsFromEnv, explorerTxLink, findEnabledChain, rpcUrlFor } from '../chains'
+import { adapterFor, chainsFromEnv, explorerTxLink, findEnabledChain, rpcEndpointFor } from '../chains'
 import type { ChainConfig, WalletTxRequest } from '../chains/types'
 import type { AppEnv } from '../env'
 import { nowSeconds } from '../lib/time'
@@ -457,7 +457,7 @@ export async function attestationData(
   if (chain === null) {
     return { ok: false, reason: 'chain_not_enabled' }
   }
-  const onChain = await adapterFor(chain).readCertification(chain, rpcUrlFor(chain, env), {
+  const onChain = await adapterFor(chain).readCertification(chain, rpcEndpointFor(chain, env), {
     documentHash: request.documentHash,
     certifier: request.walletAddress,
   })

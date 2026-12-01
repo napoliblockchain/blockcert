@@ -1,4 +1,4 @@
-import { adapterFor, chainsFromEnv, findEnabledChain, rpcUrlFor } from '../chains'
+import { adapterFor, chainsFromEnv, findEnabledChain, rpcEndpointFor } from '../chains'
 import type { ChainConfig, TxInspection } from '../chains/types'
 import type { AppEnv } from '../env'
 import { nowSeconds } from '../lib/time'
@@ -122,7 +122,7 @@ async function inspect(env: AppEnv['Bindings'], tx: DueTx): Promise<{ chain: Cha
   if (chain === null) {
     return null // chain disabled meanwhile: retry later, expire eventually
   }
-  const inspection = await adapterFor(chain).inspectTx(chain, rpcUrlFor(chain, env), tx.txHash)
+  const inspection = await adapterFor(chain).inspectTx(chain, rpcEndpointFor(chain, env), tx.txHash)
   return { chain, inspection }
 }
 
