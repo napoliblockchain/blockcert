@@ -1,0 +1,6 @@
+# Copy to .dev.vars (git-ignored). Production: `wrangler secret put <NAME>`.
+# HMAC key for SIWE nonces, at least 32 chars: openssl rand -hex 32
+NONCE_SECRET=
+# One RPC secret per enabled chain (rpcSecret in CHAINS).
+# napay development Besu through the chain bridge (npm run chain:up).
+RPC_URL_TTS=http://127.0.0.1:8545

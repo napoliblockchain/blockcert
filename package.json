@@ -1,0 +1,38 @@
+{
+  "name": "blockcert-worker",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings",
+    "db:migrate:local": "wrangler d1 migrations apply blockcert --local",
+    "db:migrate:remote": "wrangler d1 migrations apply blockcert --remote",
+    "typecheck": "tsc && tsc -p test",
+    "test": "vitest run --exclude test/integration/**",
+    "vendor:sync": "node scripts/vendor-sync.mjs",
+    "contracts:build": "bash scripts/forge.sh \"forge build\"",
+    "contracts:test": "bash scripts/forge.sh \"forge test -vv\"",
+    "contracts:check-london": "FORGE_NETWORK=none bash scripts/forge.sh \"sh script/check-london.sh\"",
+    "chain:up": "bash scripts/chain-up.sh",
+    "chain:down": "docker compose -f dev/chain-bridge/compose.yml down",
+    "test:integration": "vitest run test/integration",
+    "contracts:deploy-napay-dev": "FORGE_NETWORK=napay_local_chain bash scripts/forge.sh \"sh script/deploy-napay-dev.sh\""
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "hono": "^4.13.16",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tabler/core": "^1.7.5",
+    "@tabler/icons-webfont": "^3.54.0",
+    "@types/node": "^26.6.11",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^7.0.2",
+    "uqr": "^0.1.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.110.0"
+  },
+  "private": true
+}
