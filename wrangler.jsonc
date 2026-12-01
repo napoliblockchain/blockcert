@@ -132,8 +132,8 @@
             "rpcSecret": "RPC_URL_TTS",
             // Bearer token checked by Caddy in front of the node, besides the IP allowlist.
             "rpcAuthSecret": "RPC_AUTH_TTS",
-            // Zero address = chain disabled until the staging registry is deployed.
-            "registryAddress": "0x0000000000000000000000000000000000000000",
+            // contracts/deployments/2118-staging.json (owner: the user's dedicated wallet).
+            "registryAddress": "0x4dad24f7ff11668da3e367f3f79667d94eafcd9e",
             // No public explorer yet: transactions open in the BlockCert verification page.
             "explorerTxUrl": "https://blockcert-staging.blockcert-worker.workers.dev/verify?chain=eip155:2118&tx={tx}",
             "minConfirmations": 1,

@@ -44,7 +44,7 @@ check('verify page is public', r.res.status === 200)
 
 // 2. Login (registration) with Alice
 const login = await siwe(alice)
-check('nonce message has the right domain', login.message?.startsWith('blockcert.local wants you to sign in'), login.message?.split('\n')[0])
+check('nonce message has the right domain', login.message?.startsWith(`${new URL(origin).host} wants you to sign in`), login.message?.split('\n')[0])
 check('nonce message has the origin URI', login.message?.includes(`URI: ${origin}`))
 check('login ok', login.verify.res.status === 200 && login.verify.data?.redirect === '/certifications', JSON.stringify(login.verify.data))
 const setCookie = login.verify.res.headers.get('set-cookie') ?? ''

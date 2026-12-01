@@ -121,4 +121,15 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
 - **Configurazione:** `wrangler deploy --dry-run` valido per staging e produzione.
 - **Script di deploy del contratto:** provato sulla Besu locale (registry creato, owner verificato, secondo deploy rifiutato, input non validi rifiutati).
 - **Caddy:** verificato in locale (vedi note).
-- **Resta da fare:** passi 1-11 della procedura.
+- **Stato al 2026-12-01:**
+  - passi 1-9 completati per lo staging (`https://blockcert-staging.blockcert-worker.workers.dev`);
+  - D1 creati (staging e produzione), migration di staging applicate;
+  - Caddy della VPS chain aggiornato dall'utente e verificato (anche la VPS app napay raggiunge l'RPC);
+  - registry di staging `0x4dad24f7ff11668da3e367f3f79667d94eafcd9e` (blocco 118173, owner dell'utente, `contracts/deployments/2118-staging.json`).
+- **Smoke test sullo staging, tutti ok:**
+  - login, tipi documento, ricerca;
+  - proxy RPC: una certificazione vera inviata da Cloudflare attraverso il proxy e confermata sulla 2118.
+- **Resta da fare:**
+  - prova con MetaMask reale sullo staging;
+  - produzione (passi 5-8 e 10 con `production`);
+  - backup (passo 11).

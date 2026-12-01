@@ -1,0 +1,12 @@
+{
+  "chainId": 2118,
+  "environment": "staging",
+  "registry": "0x4dad24f7ff11668da3e367f3f79667d94eafcd9e",
+  "owner": "0x3faed85567491e131e1a4797a77c2d92c85aab95",
+  "deployer": "0x6eef74a44a14b8512050b228e3f67ff2358b34e2",
+  "transaction": "0xd2ae0edb5317088d5e3cf182663770c62ab693cb72e5409d08669cbd18719ae1",
+  "block": 118173,
+  "deployedAt": "2026-12-01T10:20:28Z",
+  "compiler": { "solc": "0.8.24", "evmVersion": "london", "optimizerRuns": 200 },
+  "runtimeCodeKeccak": "0xa58062875b9518bd0d6280a997a57596fe31a3fbc4d1d2e48b285f43a9e2d3a1"
+}
