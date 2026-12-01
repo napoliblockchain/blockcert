@@ -108,8 +108,7 @@
         {
           "binding": "DB",
           "database_name": "blockcert-staging",
-          // Filled in after `wrangler d1 create blockcert-staging` (SIP-012).
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "9ddb2f9c-14fa-4b14-bf44-12d0385bfbec",
           "migrations_dir": "migrations"
         }
       ],
@@ -136,12 +135,12 @@
             // Zero address = chain disabled until the staging registry is deployed.
             "registryAddress": "0x0000000000000000000000000000000000000000",
             // No public explorer yet: transactions open in the BlockCert verification page.
-            "explorerTxUrl": "https://blockcert-staging.ACCOUNT-SUBDOMAIN.workers.dev/verify?chain=eip155:2118&tx={tx}",
+            "explorerTxUrl": "https://blockcert-staging.blockcert-worker.workers.dev/verify?chain=eip155:2118&tx={tx}",
             "minConfirmations": 1,
             "enabled": true,
             // MetaMask talks to the Worker's filtered proxy, never to the node.
             "rpcProxy": true,
-            "walletRpcUrl": "https://blockcert-staging.ACCOUNT-SUBDOMAIN.workers.dev/rpc/eip155:2118",
+            "walletRpcUrl": "https://blockcert-staging.blockcert-worker.workers.dev/rpc/eip155:2118",
             "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
             "legacyGasPrice": "0x0"
           }
@@ -155,8 +154,7 @@
         {
           "binding": "DB",
           "database_name": "blockcert",
-          // Filled in after `wrangler d1 create blockcert` (SIP-012).
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "66ec631f-42f8-4df4-a02d-2c8ca43c4d73",
           "migrations_dir": "migrations"
         }
       ],
@@ -183,12 +181,12 @@
             // Zero address = chain disabled until the production registry is deployed.
             "registryAddress": "0x0000000000000000000000000000000000000000",
             // No public explorer yet: transactions open in the BlockCert verification page.
-            "explorerTxUrl": "https://blockcert.ACCOUNT-SUBDOMAIN.workers.dev/verify?chain=eip155:2118&tx={tx}",
+            "explorerTxUrl": "https://blockcert.blockcert-worker.workers.dev/verify?chain=eip155:2118&tx={tx}",
             "minConfirmations": 1,
             "enabled": true,
             // MetaMask talks to the Worker's filtered proxy, never to the node.
             "rpcProxy": true,
-            "walletRpcUrl": "https://blockcert.ACCOUNT-SUBDOMAIN.workers.dev/rpc/eip155:2118",
+            "walletRpcUrl": "https://blockcert.blockcert-worker.workers.dev/rpc/eip155:2118",
             "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
             "legacyGasPrice": "0x0"
           }
