@@ -66,6 +66,11 @@ Il Worker oggi gira solo in locale. Per l'esercizio servono un database D1 remot
   - owner: un indirizzo dell'utente, che può mettere in pausa il registry e trasferirne la proprietà in due passi. Sulla 2118 non c'è una multisig (Safe non deployato): l'owner è un wallet singolo, conservato con cura;
   - `forge script` (v1.10.1) non supporta header RPC: il deploy usa `cast send --create` sul bytecode compilato;
   - lo script controlla codice e owner sulla catena e rifiuta un secondo deploy per lo stesso ambiente (salvo `FORCE=1`). Provato sulla Besu locale.
+- **Wallet già configurato con un altro nodo:**
+  - se il wallet conosce già la 2118 con un altro RPC, la catena non viene riaggiunta e il registry non si trova;
+  - prima di firmare l'app controlla il codice del registry tramite il wallet. Se manca, chiede al wallet di aggiungere l'RPC del proxy alla rete esistente (MetaMask propone l'aggiornamento della rete), poi ricontrolla;
+  - se l'utente rifiuta, compaiono le istruzioni manuali (`public/js/walletNode.js`, `test/walletNode.test.ts`).
+- **Nonce dalla catena locale (solo sviluppo):** la Besu napay locale usa lo stesso chainId 2118. MetaMask calcola il nonce anche dalla propria cronologia, quindi può inviare allo staging un nonce già usato in locale. La tx resta nel pool senza conferma e la richiesta scade da sola. Rimedio: in MetaMask, Impostazioni → Avanzate → «Cancella dati della scheda attività». Gli utenti reali non hanno la catena locale.
 - **Explorer:** nessun explorer pubblico per la 2118. I link alle transazioni aprono la pagina di verifica di BlockCert (`explorerTxUrl`), che è anche l'URL proposto a MetaMask come explorer.
 - **Configurazione:** finché il registry di un ambiente è l'indirizzo zero, la catena risulta disabilitata (fail secure).
 - I Cron Trigger e D1 sono inclusi nel piano Workers. Le Queues non servono (SIP-006).
@@ -129,7 +134,10 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
 - **Smoke test sullo staging, tutti ok:**
   - login, tipi documento, ricerca;
   - proxy RPC: una certificazione vera inviata da Cloudflare attraverso il proxy e confermata sulla 2118.
+- **Prova con MetaMask reale sullo staging (2026-12-01):**
+  - firma e invio tramite il proxy ok, commissione 0;
+  - prima tx bloccata per il nonce della catena locale (vedi note).
 - **Resta da fare:**
-  - prova con MetaMask reale sullo staging;
+  - conferma di una certificazione con MetaMask sullo staging, attestato e verifica;
   - produzione (passi 5-8 e 10 con `production`);
   - backup (passo 11).

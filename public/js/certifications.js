@@ -7,6 +7,7 @@
  */
 import { downloadAttestation } from './attestation.js'
 import { sha256File } from './hash.js'
+import { ensureRegistryNode } from './walletNode.js'
 
 const root = document.querySelector('[data-cert]')
 const msg = root ? root.dataset : {}
@@ -123,10 +124,10 @@ async function sendTx(requestId, status) {
   show(status, msg.msgSwitching)
   await ensureChain(ethereum, chain)
 
-  // The wallet may use another node for the same chainId (e.g. a production RPC):
-  // the registry must exist there, otherwise the tx would go to the wrong chain.
-  const code = await ethereum.request({ method: 'eth_getCode', params: [tx.to, 'latest'] })
-  if (!code || code === '0x') throw new Error(msg.msgWrongNode)
+  // The wallet may use another node for the same chainId: the registry must exist there,
+  // otherwise the tx would go to the wrong chain. We offer our RPC first, then the manual steps.
+  const rightNode = await ensureRegistryNode(ethereum, chain, tx.to, () => show(status, msg.msgUpdatingNetwork))
+  if (!rightNode) throw new Error(msg.msgWrongNode)
 
   show(status, msg.msgSigning)
   const txHash = await ethereum.request({ method: 'eth_sendTransaction', params: [tx] })

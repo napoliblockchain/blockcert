@@ -91,6 +91,8 @@ export const it: Readonly<Record<string, string>> = {
   'Confirm the transaction in your wallet…': 'Conferma la transazione nel wallet…',
   'Saving the transaction…': 'Salvataggio della transazione…',
   'Select the account {address} in your wallet, then try again.': "Seleziona l'account {address} nel wallet, poi riprova.",
+  'Your wallet uses another node for this blockchain: confirm the network update in your wallet…':
+    "Il wallet usa un altro nodo per questa blockchain: conferma l'aggiornamento della rete nel wallet…",
   'Your wallet is connected to a node where the certification contract does not exist. In the wallet network settings select the correct RPC for this blockchain.':
     "Il wallet è collegato a un nodo dove il contratto di certificazione non esiste. Nelle impostazioni di rete del wallet scegli l'RPC corretto per questa blockchain.",
   'Certification request deleted.': 'Richiesta di certificazione eliminata.',

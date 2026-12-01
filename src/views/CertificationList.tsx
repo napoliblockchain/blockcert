@@ -58,6 +58,7 @@ export function certificationMessages(t: T): Record<string, string> {
     'data-msg-copied': t('Link copied.'),
     'data-msg-generating': t('Generating the PDF attestation…'),
     'data-msg-saved-later': t('The transaction was sent but could not be saved yet: it will be saved automatically when you reload the page.'),
+    'data-msg-updating-network': t('Your wallet uses another node for this blockchain: confirm the network update in your wallet…'),
     'data-msg-wrong-node': t('Your wallet is connected to a node where the certification contract does not exist. In the wallet network settings select the correct RPC for this blockchain.'),
   }
 }
