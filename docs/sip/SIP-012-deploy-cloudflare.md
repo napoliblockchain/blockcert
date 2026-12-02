@@ -16,6 +16,11 @@ Il Worker oggi gira solo in locale. Per l'esercizio servono un database D1 remot
   - MetaMask non parla mai col nodo: usa il proxy filtrato del Worker `/rpc/eip155:2118`;
   - Besu resta chiuso a internet.
 - **Dominio:** prima `workers.dev`, dominio personalizzato in seguito.
+- **Dominio personalizzato (2026-12-02):**
+  - `blockcert.napoliblockchain.it` tramite Cloudflare for SaaS, con il Worker come origine;
+  - i DNS di napoliblockchain.it restano su Aruba: all'amministratore si chiede un solo CNAME;
+  - dominio di appoggio su Cloudflare: jamprojects.it (dell'utente). Cambiano solo i nameserver, la registrazione resta su IONOS;
+  - scartati: spostare tutta la zona napoliblockchain.it su Cloudflare (pesa sull'amministratore) e un proxy su VPS (IP dei client persi per il rate limiting, origine diversa per login e CSRF, `workers.dev` aggirabile, un punto di guasto in più).
 - **Ambienti:** staging e produzione, con Worker, D1 e contratto distinti.
 
 ## Proposta
