@@ -81,10 +81,14 @@ Il Worker oggi gira solo in locale. Per l'esercizio servono un database D1 remot
 - **Explorer:** nessun explorer pubblico per la 2118. I link alle transazioni aprono la pagina di verifica di BlockCert (`explorerTxUrl`), che è anche l'URL proposto a MetaMask come explorer.
 - **Configurazione:** finché il registry di un ambiente è l'indirizzo zero, la catena risulta disabilitata (fail secure).
 - I Cron Trigger e D1 sono inclusi nel piano Workers. Le Queues non servono (SIP-006).
+- **Dominio personalizzato (configurazione di produzione):**
+  - route del Worker `blockcert.napoliblockchain.it/*` sulla zona jamprojects.it (indicata per id, non è un segreto);
+  - `workers_dev` e `preview_urls` spenti: in produzione l'app ha una sola origine. Login SIWE, CSRF e CORS del proxy ricavano dominio e origine dalla richiesta, quindi il codice non cambia;
+  - RPC per il wallet e link alle transazioni su `https://blockcert.napoliblockchain.it`;
+  - zona jamprojects.it su Cloudflare: tutti i record esistenti "DNS only", così `poa`, `explorer`, le app personali e la posta non passano da Cloudflare. Elenco e confronto in `documents/infrastruttura/dns-jamprojects-it.md`.
 - **Da fare dopo l'apertura (dalla checklist del progetto Yii2):**
   - alert sugli eventi `Paused`, `Unpaused`, `OwnershipTransferred`;
   - procedura d'emergenza per `pause()`;
-  - dominio personalizzato;
   - deploy deterministico (CREATE2), solo se servirà lo stesso indirizzo su più catene.
 
 ## Procedura
@@ -113,11 +117,16 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
    - typecheck, test, audit;
    - smoke test con URL e origine di staging;
    - certificazione vera con MetaMask tramite il proxy.
-10. **Produzione:**
+10. **Dominio personalizzato:**
+    - zona jamprojects.it su Cloudflare (utente): "Connect a domain", piano Free, record importati e riportati tutti in "DNS only", confronto record per record tra i nameserver IONOS e Cloudflare, poi nameserver Cloudflare nel pannello IONOS;
+    - dopo l'attivazione della zona (utente): un nome tecnico in proxy (es. `blockcert-origin.jamprojects.it`, A verso un indirizzo fittizio di documentazione) come fallback origin in SSL/TLS → Custom Hostnames, poi il custom hostname `blockcert.napoliblockchain.it`;
+    - amministratore di napoliblockchain.it (Aruba): CNAME `blockcert` verso il nome tecnico, più gli eventuali TXT di convalida indicati da Cloudflare;
+    - certificato del custom hostname attivo prima del deploy.
+11. **Produzione:**
     - migration prima del deploy (`npm run db:migrate:production`);
     - il Worker non esiste finché non lo si pubblica, e `wrangler secret put` lo creerebbe vuoto: i secret stanno in `.secrets/production.json` (permessi 600, escluso da git, `NONCE_SECRET` generato a parte, token letto dal file locale) e salgono col primo deploy: `npx wrangler deploy --env production --secrets-file .secrets/production.json`;
     - dopo il primo deploy il file si cancella; le rotazioni successive usano `wrangler secret put`.
-11. **Backup del D1:** `npx wrangler d1 export blockcert --env production --remote --output <file>.sql`, file conservato fuori dal repository.
+12. **Backup del D1:** `npx wrangler d1 export blockcert --env production --remote --output <file>.sql`, file conservato fuori dal repository.
 
 ## Verifica repository
 
@@ -149,8 +158,13 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
   - firma e invio tramite il proxy, commissione 0;
   - prima tx bloccata per il nonce della catena locale (vedi note); dopo la pulizia dell'attività, certificazione confermata;
   - attestato PDF e verifica pubblica ok.
+- **Produzione, stato al 2026-12-02:**
+  - D1: migration applicate (13 tabelle, tipo di sistema presente, nessun utente);
+  - secret pronti in `.secrets/production.json`, verificati con `wrangler deploy --dry-run`;
+  - configurazione del dominio personalizzato pronta in `wrangler.jsonc` (dry-run valido), Worker non pubblicato;
+  - zona jamprojects.it creata su Cloudflare (nameserver `arturo` e `priscilla`), 19 record identici a IONOS, nameserver cambiati in IONOS; in attesa che il registro `.it` aggiorni la delega.
 - **Resta da fare:**
-  - D1 di produzione: migration applicate (13 tabelle, tipo di sistema presente, nessun utente);
-  - secret di produzione pronti in `.secrets/production.json`, verificati con `wrangler deploy --dry-run`;
-  - produzione: primo deploy (passo 10) dopo il dominio personalizzato;
-  - backup (passo 11).
+  - fallback origin e custom hostname su Cloudflare (passo 10);
+  - CNAME in Aruba (amministratore di napoliblockchain.it);
+  - primo deploy di produzione, smoke test, cancellazione del file dei secret (passo 11);
+  - backup (passo 12).

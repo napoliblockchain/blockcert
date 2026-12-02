@@ -32,7 +32,7 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 - Verifica pubblica, senza login (SIP-007), con attesa di 60 secondi tra due controlli dello stesso client.
 - Tipi documento per utente più "Generic" di sistema (tradotto nell'interfaccia); nomi unici senza distinzione maiuscole/minuscole, massimo 50 per utente (SIP-008).
 - Un documento già certificato (o in conferma) dallo stesso wallet non crea una nuova richiesta: il contratto ne accetta una sola (SIP-005).
-- Cloudflare: staging e produzione su `workers.dev`, chain 2118 di produzione; Worker verso il nodo con token Bearer, MetaMask tramite il proxy RPC filtrato del Worker; un registry per ambiente con owner dell'utente (SIP-012).
+- Cloudflare: staging su `workers.dev`, produzione su `blockcert.napoliblockchain.it` (Cloudflare for SaaS, zona di appoggio jamprojects.it, DNS di napoliblockchain.it su Aruba); chain 2118 di produzione; Worker verso il nodo con token Bearer, MetaMask tramite il proxy RPC filtrato del Worker; un registry per ambiente con owner dell'utente (SIP-012).
 - Ricerca delle certificazioni per titolo, tipo, stato, catena, hash e intervallo di date della richiesta in UTC (SIP-014).
 - Attestato PDF sobrio, non in stile notarile, generato nel browser, con titolo sempre presente e lingua dell'interfaccia (SIP-013).
 - Contratto compilato per EVM `london`, con Foundry da immagine Docker fissata (SIP-009).
@@ -42,6 +42,6 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 ## Decisioni aperte
 
 - Explorer: per ora la pagina di verifica mostra i dati della transazione (decisione dell'utente); Blockscout di napay quando sarà pronto (SIP-010).
-- Alert sugli eventi del contratto, procedura di pausa, dominio personalizzato, deploy deterministico (SIP-012).
+- Alert sugli eventi del contratto, procedura di pausa, deploy deterministico (SIP-012).
 - Supporto agli smart wallet ERC-1271 (SIP-002).
 - Marca temporale qualificata eIDAS sull'hash, per valore legale di data certa: rimandata (SIP-013).

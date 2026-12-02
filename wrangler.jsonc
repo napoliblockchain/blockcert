@@ -149,7 +149,12 @@
     },
     "production": {
       "name": "blockcert",
-      "workers_dev": true,
+      // Public only on the custom domain (SIP-012): blockcert.napoliblockchain.it is a Cloudflare for SaaS
+      // custom hostname of the jamprojects.it zone (DNS stays at Aruba, one CNAME). No workers.dev or
+      // preview URLs, so the app has a single origin for login, CSRF and the wallet.
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "blockcert.napoliblockchain.it/*", "zone_id": "d72a8c5756efb7fff0a72c678872bd19" }],
       "d1_databases": [
         {
           "binding": "DB",
@@ -181,12 +186,12 @@
             // contracts/deployments/2118-production.json (owner: the user's dedicated wallet).
             "registryAddress": "0x68258089c17bb10cf700ecc9d63aa35ec2d4894b",
             // No public explorer yet: transactions open in the BlockCert verification page.
-            "explorerTxUrl": "https://blockcert.blockcert-worker.workers.dev/verify?chain=eip155:2118&tx={tx}",
+            "explorerTxUrl": "https://blockcert.napoliblockchain.it/verify?chain=eip155:2118&tx={tx}",
             "minConfirmations": 1,
             "enabled": true,
             // MetaMask talks to the Worker's filtered proxy, never to the node.
             "rpcProxy": true,
-            "walletRpcUrl": "https://blockcert.blockcert-worker.workers.dev/rpc/eip155:2118",
+            "walletRpcUrl": "https://blockcert.napoliblockchain.it/rpc/eip155:2118",
             "nativeCurrency": { "name": "Ether", "symbol": "ETH", "decimals": 18 },
             "legacyGasPrice": "0x0"
           }
