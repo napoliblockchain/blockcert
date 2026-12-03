@@ -200,6 +200,11 @@ small {
   color: var(--bc-muted) !important;
 }
 
+/* Status messages are .small: errors must stay red. */
+.small.text-danger {
+  color: #ff8a8a !important;
+}
+
 .alert-success {
   background: rgba(27, 74, 45, 0.8);
   color: #ccffdf;

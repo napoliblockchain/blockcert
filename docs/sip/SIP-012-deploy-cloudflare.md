@@ -77,6 +77,10 @@ Il Worker oggi gira solo in locale. Per l'esercizio servono un database D1 remot
   - se l'utente rifiuta, compaiono le istruzioni manuali (`public/js/walletNode.js`, `test/walletNode.test.ts`).
   - il wallet rifiuta l'aggiornamento senza popup se la rete esistente ha un altro simbolo della valuta. BlockCert usa `ETH` come napay (`WALLET_CHAIN_SYMBOL`); TTS è un token ERC-20 a 2 decimali, non la moneta nativa. Il motivo del rifiuto finisce nella console del browser;
   - provato con MetaMask (2026-12-01): popup di aggiornamento della rete, poi certificazione confermata.
+- **MetaMask Mobile, rete aggiunta dal sito (2026-12-03):**
+  - la 8.22 autorizza la rete nuova senza account, poi rifiuta la transazione con "must provide an Ethereum address" (errore visto su iPhone, causa letta nel sorgente pubblico);
+  - l'app richiede di nuovo l'accesso agli account, ricontrolla account e rete e riprova una sola volta. Il rifiuto arriva prima dell'invio, quindi la transazione non può partire due volte (`public/js/walletTx.js`, `test/walletTx.test.ts`);
+  - da confermare su un telefono vero.
 - **Nonce dalla catena locale (solo sviluppo):** la Besu napay locale usa lo stesso chainId 2118. MetaMask calcola il nonce anche dalla propria cronologia, quindi può inviare allo staging un nonce già usato in locale. La tx resta nel pool senza conferma e la richiesta scade da sola. Rimedio: in MetaMask cancellare i dati dell'attività (nelle versioni recenti in Impostazioni → Developer options, nelle precedenti in Avanzate). Gli utenti reali non hanno la catena locale.
 - **Explorer:** nessun explorer pubblico per la 2118. I link alle transazioni aprono la pagina di verifica di BlockCert (`explorerTxUrl`), che è anche l'URL proposto a MetaMask come explorer.
 - **Configurazione:** finché il registry di un ambiente è l'indirizzo zero, la catena risulta disabilitata (fail secure).

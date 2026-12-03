@@ -38,7 +38,7 @@ export function LoginPage({ locale, t }: { locale: Locale; t: T }) {
               <p class="text-secondary mb-4">
                 {t('Sign a message with your wallet. It does not send a transaction and costs no gas.')}
               </p>
-              <SiweButton t={t} label={t('Sign in with your wallet')} />
+              <SiweButton t={t} label={t('Sign in with your wallet')} openInWallet />
               <hr class="my-4" />
               <a href="/verify" class="btn btn-outline-secondary w-100">
                 <i class="ti ti-shield-check me-2"></i>

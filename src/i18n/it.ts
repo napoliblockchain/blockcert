@@ -27,6 +27,9 @@ export const it: Readonly<Record<string, string>> = {
   // SIWE widget
   'No Ethereum wallet found. Install MetaMask or open this page in a wallet browser.':
     'Nessun wallet Ethereum trovato. Installa MetaMask o apri la pagina nel browser di un wallet.',
+  'Open in MetaMask': 'Apri in MetaMask',
+  'Too many sign-in attempts. Please wait a minute and try again.':
+    'Troppi tentativi di accesso. Attendi un minuto e riprova.',
   'Request rejected in the wallet.': 'Richiesta rifiutata nel wallet.',
   'Connecting to the wallet…': 'Connessione al wallet…',
   'Confirm the signature in your wallet…': 'Conferma la firma nel wallet…',

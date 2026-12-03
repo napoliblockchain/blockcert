@@ -46,6 +46,8 @@ Usare il wallet come identità, con lo standard EIP-4361 (Sign-In with Ethereum)
 - **Nonce senza stato:** valore casuale + scadenza + HMAC con il secret `NONCE_SECRET` (almeno 32 caratteri). Prima di una firma valida non si scrive nulla in D1, quindi chi chiede nonce in massa non riempie il database.
 - **Firma:** verificata in locale con viem, senza chiamate RPC. Funziona per i wallet EOA; gli smart wallet ERC-1271 sono fuori ambito.
 - **Creazione account:** utente e primo wallet nascono in una sola transazione D1.
+- **Limite di tentativi (2026-12-03):** massimo 20 accessi al minuto per IP, oltre i quali si riceve 429 senza scrivere nulla in D1. Appena pubblicato, il dominio ha ricevuto 89 firme false da 7 IP, ognuna registrata nell'audit log. Il limite non è più basso perché chi usa lo stesso Wi-Fi condivide l'IP.
+- **Telefoni (2026-12-03):** Safari e Chrome mobili non hanno un wallet. Al posto del pulsante di accesso compare "Apri in MetaMask", che apre il sito nel browser interno dell'app. Nei browser dei wallet resta il pulsante normale.
 - **Ruolo admin:** viene da `ADMIN_ADDRESSES` ed è fissato al login. Un cambio vale dal login successivo.
 - **Pulizia:** sessioni scadute e nonce consumati vengono rimossi dal cron.
 - **Rischio residuo:** chi perde tutti i wallet perde l'account. Mitigazione: la pagina wallet invita a collegarne un secondo.
@@ -56,6 +58,7 @@ Usare il wallet come identità, con lo standard EIP-4361 (Sign-In with Ethereum)
 - `test/siwe.test.ts` copre:
   - nonce legato all'indirizzo, scaduto, alterato;
   - dominio sbagliato, firmatario sbagliato, messaggio modificato.
+- `test/loginRateLimit.test.ts` copre il limite di tentativi, `test/mobileWallet.test.ts` il riconoscimento dei telefoni e il link.
 - `test/e2e/siwe-smoke.mjs` (25 controlli, superati sia diretti sia via `https://blockcert.local`) copre:
   - registrazione e login;
   - replay, collegamento del secondo wallet, login con il secondo wallet;

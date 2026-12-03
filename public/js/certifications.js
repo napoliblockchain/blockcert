@@ -8,6 +8,7 @@
 import { downloadAttestation } from './attestation.js'
 import { sha256File } from './hash.js'
 import { ensureRegistryNode } from './walletNode.js'
+import { sendTransaction } from './walletTx.js'
 
 const root = document.querySelector('[data-cert]')
 const msg = root ? root.dataset : {}
@@ -104,6 +105,13 @@ async function ensureChain(ethereum, chain) {
   }
 }
 
+async function ensureAccount(ethereum, from) {
+  const [account] = await ethereum.request({ method: 'eth_requestAccounts' })
+  if (String(account).toLowerCase() !== from) {
+    throw new Error(msg.msgWrongAccount.replace('{address}', from))
+  }
+}
+
 /**
  * Prepares, signs and submits the tx of a request. Throws with a user-facing message.
  * Returns 'recovered' when the document was already certified and the server linked that tx.
@@ -116,10 +124,7 @@ async function sendTx(requestId, status) {
   if (prepared.recovered) return 'recovered'
   const { chain, tx } = prepared
 
-  const [account] = await ethereum.request({ method: 'eth_requestAccounts' })
-  if (String(account).toLowerCase() !== tx.from) {
-    throw new Error(msg.msgWrongAccount.replace('{address}', tx.from))
-  }
+  await ensureAccount(ethereum, tx.from)
 
   show(status, msg.msgSwitching)
   await ensureChain(ethereum, chain)
@@ -130,7 +135,10 @@ async function sendTx(requestId, status) {
   if (!rightNode) throw new Error(msg.msgWrongNode)
 
   show(status, msg.msgSigning)
-  const txHash = await ethereum.request({ method: 'eth_sendTransaction', params: [tx] })
+  const txHash = await sendTransaction(ethereum, tx, async () => {
+    await ensureAccount(ethereum, tx.from)
+    await ensureChain(ethereum, chain)
+  })
 
   const hash = String(txHash).toLowerCase()
   setPending(requestId, hash) // before anything else can fail

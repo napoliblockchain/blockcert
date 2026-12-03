@@ -39,6 +39,12 @@
       "name": "RPC_TX_RATE_LIMITER",
       "namespace_id": "1003",
       "simple": { "limit": 10, "period": 60 }
+    },
+    // Sign-in attempts per IP (SIP-002). Not too low: people on the same Wi-Fi share one IP.
+    {
+      "name": "LOGIN_RATE_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 20, "period": 60 }
     }
   ],
 
@@ -115,7 +121,8 @@
       "ratelimits": [
         { "name": "VERIFY_RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } },
         { "name": "RPC_RATE_LIMITER", "namespace_id": "2002", "simple": { "limit": 300, "period": 60 } },
-        { "name": "RPC_TX_RATE_LIMITER", "namespace_id": "2003", "simple": { "limit": 10, "period": 60 } }
+        { "name": "RPC_TX_RATE_LIMITER", "namespace_id": "2003", "simple": { "limit": 10, "period": 60 } },
+        { "name": "LOGIN_RATE_LIMITER", "namespace_id": "2004", "simple": { "limit": 20, "period": 60 } }
       ],
       "vars": {
         "APP_NAME": "BlockCert",
@@ -166,7 +173,8 @@
       "ratelimits": [
         { "name": "VERIFY_RATE_LIMITER", "namespace_id": "3001", "simple": { "limit": 30, "period": 60 } },
         { "name": "RPC_RATE_LIMITER", "namespace_id": "3002", "simple": { "limit": 300, "period": 60 } },
-        { "name": "RPC_TX_RATE_LIMITER", "namespace_id": "3003", "simple": { "limit": 10, "period": 60 } }
+        { "name": "RPC_TX_RATE_LIMITER", "namespace_id": "3003", "simple": { "limit": 10, "period": 60 } },
+        { "name": "LOGIN_RATE_LIMITER", "namespace_id": "3004", "simple": { "limit": 20, "period": 60 } }
       ],
       "vars": {
         "APP_NAME": "BlockCert",

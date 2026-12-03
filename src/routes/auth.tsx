@@ -44,6 +44,12 @@ export const authRoutes = new Hono<AppEnv>()
   })
 
   .post('/auth/verify', validate('json', siweVerifySchema), async (c) => {
+    // Before any work: a flood of bad signatures would fill the audit log.
+    const { success } = await c.env.LOGIN_RATE_LIMITER.limit({ key: c.req.header('cf-connecting-ip') ?? 'unknown' })
+    if (!success) {
+      c.header('Retry-After', '60')
+      return jsonError(c, 'Too many sign-in attempts. Please wait a minute and try again.', 429)
+    }
     const db = c.env.DB
     const verified = await verifySiweMessage(siweContext(c), c.req.valid('json'))
     if (verified === null) {
