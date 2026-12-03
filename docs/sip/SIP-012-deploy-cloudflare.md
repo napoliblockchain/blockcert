@@ -130,7 +130,7 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
     - migration prima del deploy (`npm run db:migrate:production`);
     - il Worker non esiste finché non lo si pubblica, e `wrangler secret put` lo creerebbe vuoto: i secret stanno in `.secrets/production.json` (permessi 600, escluso da git, `NONCE_SECRET` generato a parte, token letto dal file locale) e salgono col primo deploy: `npx wrangler deploy --env production --secrets-file .secrets/production.json`;
     - dopo il primo deploy il file si cancella; le rotazioni successive usano `wrangler secret put`.
-12. **Backup del D1:** `npx wrangler d1 export blockcert --env production --remote --output <file>.sql`, file conservato fuori dal repository.
+12. **Backup del D1:** `npx wrangler d1 export blockcert --env production --remote --output <file>.sql`, file conservato fuori dal repository (contiene wallet e IP degli utenti), in `documents/progetti/napoliblockchain/backup/blockcert/`, dove git ignora i dump.
 
 ## Verifica repository
 
@@ -177,5 +177,4 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
   - intestazioni di sicurezza presenti (HSTS, CSP, frame, tipo, referrer);
   - proxy RPC: chain id 2118, numero di blocco, metodo non consentito rifiutato.
 - **Certificazione vera in produzione (2026-12-03), ok:** inviata dall'utente con MetaMask e confermata al blocco 154350.
-- **Resta da fare:**
-  - backup (passo 12).
+- **Backup (2026-12-03), ok:** primo export del D1 di produzione, ripristinato in un SQLite temporaneo (integrità e chiavi esterne a posto). È manuale, senza pianificazione.
