@@ -44,8 +44,8 @@ MetaMask resta disponibile per chi usa il sito di BlockCert.
 
 ## Note implementative
 
-- **Dove sta la chiave:** nel browser dell'utente, cifrata. A ogni invio di TTS passa dal server del wallet, che la decifra, firma e non la conserva. La certificazione userebbe lo stesso percorso: il rischio è quello già presente, non uno nuovo.
-- **Firma nel browser:** sarebbe più sicura, ma oggi il browser da solo non può aprire la chiave. Cambierebbe tutto il wallet e va trattata a parte.
+- **Dove sta la chiave:** nel browser dell'utente, cifrata. Oggi a ogni invio di TTS passa dal server del wallet, che la decifra e firma.
+- **Firma nel browser (prima di questa SIP):** la SIP-045 di napay sposta la firma nel browser. La certificazione va costruita su quella, per non far passare la chiave dal server e non scrivere la firma due volte.
 - **Limite di accessi:** BlockCert accetta 20 accessi al minuto per IP (SIP-002). Le richieste del wallet arrivano tutte dall'IP del suo server, quindi i soci condividerebbero il limite. Serve un riconoscimento del wallet come servizio fidato, con un limite per utente. Non basta fidarsi di un'intestazione con l'IP.
 - **Account:** BlockCert riconosce l'indirizzo. Chi crea un wallet nuovo, con un altro seed, avrà un altro account.
 - **Numero progressivo delle transazioni:** certificazioni e invii di TTS partono dallo stesso indirizzo. Vanno gestiti insieme per non bloccarsi a vicenda.
