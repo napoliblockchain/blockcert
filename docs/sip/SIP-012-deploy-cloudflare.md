@@ -176,6 +176,6 @@ Comandi dalla cartella del repository. I segreti non passano mai dalla chat né 
   - `/` reindirizza al login, login e verifica pubblica rispondono, asset caricati;
   - intestazioni di sicurezza presenti (HSTS, CSP, frame, tipo, referrer);
   - proxy RPC: chain id 2118, numero di blocco, metodo non consentito rifiutato.
+- **Certificazione vera in produzione (2026-12-03), ok:** inviata dall'utente con MetaMask e confermata al blocco 154350.
 - **Resta da fare:**
-  - prova con MetaMask reale in produzione;
   - backup (passo 12).
