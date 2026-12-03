@@ -1,6 +1,6 @@
 # SIP-012 — Deploy su Cloudflare
 
-- Stato: 🔄 In corso
+- Stato: ✅ Completato
 - Area: Deploy
 - Segnalato: 2026-11-30
 

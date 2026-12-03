@@ -18,7 +18,7 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 | [SIP-009](SIP-009-toolchain-deploy-contratto.md) | Toolchain, test e script di deploy del contratto | Smart contract | ✅ Completato |
 | [SIP-010](SIP-010-chain-tts-poa.md) | Uso della chain POA TTS (chainId 2118) | Blockchain / Infrastruttura | 🔄 In corso |
 | [SIP-011](SIP-011-ambiente-locale.md) | Ambiente di sviluppo locale (blockcert.local) | Sviluppo | ✅ Completato |
-| [SIP-012](SIP-012-deploy-cloudflare.md) | Deploy su Cloudflare | Deploy | 🔄 In corso |
+| [SIP-012](SIP-012-deploy-cloudflare.md) | Deploy su Cloudflare | Deploy | ✅ Completato |
 | [SIP-013](SIP-013-attestato-pdf.md) | Attestato PDF della certificazione | Certificazione / Verifica | ✅ Completato |
 | [SIP-014](SIP-014-ricerca-certificazioni.md) | Ricerca delle certificazioni | Certificazione | ✅ Completato |
 
