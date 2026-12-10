@@ -4,3 +4,6 @@ NONCE_SECRET=
 # One RPC secret per enabled chain (rpcSecret in CHAINS).
 # napay development Besu through the chain bridge (npm run chain:up).
 RPC_URL_TTS=http://127.0.0.1:8545
+# Napay Wallet server credential (SIP-015), at least 32 chars: openssl rand -hex 32
+# Same value in the wallet configuration. Leave empty to keep the service off.
+NAPAY_WALLET_SERVICE_TOKEN=

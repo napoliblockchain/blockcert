@@ -8,6 +8,7 @@ import { consumeNonce, linkWallet, roleFor, signInOrRegister } from '../services
 import { audit } from '../services/audit'
 import { createSession, destroySession, SESSION_COOKIE, SESSION_TTL_SECONDS } from '../services/session'
 import { buildSiweMessage, verifySiweMessage, type SiweContext } from '../services/siwe'
+import { loginLimitKey, walletServiceCredential } from '../services/walletService'
 import { siweNonceSchema, siweVerifySchema } from '../validation'
 import { LoginPage } from '../views/LoginPage'
 import { clientIp, jsonError, renderPage, validate } from './helpers'
@@ -44,11 +45,17 @@ export const authRoutes = new Hono<AppEnv>()
   })
 
   .post('/auth/verify', validate('json', siweVerifySchema), async (c) => {
-    // Before any work: a flood of bad signatures would fill the audit log.
-    const { success } = await c.env.LOGIN_RATE_LIMITER.limit({ key: c.req.header('cf-connecting-ip') ?? 'unknown' })
+    // Napay Wallet signs users in from its server (SIP-015): with its credential the limit counts per address.
+    const service = await walletServiceCredential(c.req.header('authorization'), c.env.NAPAY_WALLET_SERVICE_TOKEN)
+    const ip = c.req.header('cf-connecting-ip') ?? 'unknown'
+    // Before any work: a flood of bad signatures would fill the audit log. Wrong credentials count per IP.
+    const { success } = await c.env.LOGIN_RATE_LIMITER.limit({ key: loginLimitKey(ip, service, c.req.valid('json').message) })
     if (!success) {
       c.header('Retry-After', '60')
       return jsonError(c, 'Too many sign-in attempts. Please wait a minute and try again.', 429)
+    }
+    if (service === 'invalid') {
+      return jsonError(c, 'Invalid service credential.', 401)
     }
     const db = c.env.DB
     const verified = await verifySiweMessage(siweContext(c), c.req.valid('json'))
@@ -96,7 +103,7 @@ export const authRoutes = new Hono<AppEnv>()
       action: result.created ? 'auth.registered' : 'auth.login',
       entityType: 'user',
       entityId: result.userId,
-      details: { address: verified.address, chain_id: verified.chainId },
+      details: { address: verified.address, chain_id: verified.chainId, ...(service === 'valid' ? { client: 'napay-wallet' } : {}) },
       ipAddress: clientIp(c),
     })
     return c.json({ ok: true, redirect: '/certifications' })

@@ -225,6 +225,7 @@ export const it: Readonly<Record<string, string>> = {
   'Invalid request data.': 'Dati della richiesta non validi.',
   'Invalid wallet address.': 'Indirizzo wallet non valido.',
   'Signature verification failed.': 'Verifica della firma non riuscita.',
+  'Invalid service credential.': 'Credenziale del servizio non valida.',
   'This sign-in request was already used. Please try again.': 'Questa richiesta di accesso è già stata usata. Riprova.',
   'This wallet is already linked to another account.': 'Questo wallet è già collegato a un altro account.',
   'This account is disabled.': 'Questo account è disabilitato.',
