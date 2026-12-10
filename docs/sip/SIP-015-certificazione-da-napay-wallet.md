@@ -85,6 +85,21 @@ Le altre funzioni (richiesta, transazione, registrazione, stato) restano come so
 
 Si parte dal passo B1.
 
+### Passo B1 - 2026-12-10
+
+Branch `feat/sip015-b1-wallet-service`. Nuovo segreto del Worker `NAPAY_WALLET_SERVICE_TOKEN` (almeno 32
+caratteri). Su `/auth/verify`, con `Authorization: Bearer <credenziale>` corretta il limite degli accessi conta
+per indirizzo invece che per IP; firma, nonce e sessione si controllano come per MetaMask; l'accesso viene
+segnato nel registro come proveniente dal wallet. Credenziale errata o malformata, oppure servizio non
+configurato: 401, contata per IP, nessun accesso. Senza intestazione tutto resta come prima. Le altre funzioni
+(richiesta, transazione, registrazione, stato) non cambiano. Test: `test/walletService.test.ts` e
+`test/loginRateLimit.test.ts` (chiamata da server senza Origin, firma falsa con credenziale valida, limite per
+indirizzo, credenziale errata, servizio spento). Suite completa e typecheck verdi.
+
+Rilascio: generare la credenziale (`openssl rand -hex 32`), `wrangler secret put NAPAY_WALLET_SERVICE_TOKEN`
+nell'ambiente di produzione, poi il deploy. Lo stesso valore andrà nella configurazione privata del wallet
+(passo W1). Senza segreto il servizio resta spento e MetaMask funziona come oggi.
+
 ## Verifica repository
 
 - Da compilare a lavoro concluso.

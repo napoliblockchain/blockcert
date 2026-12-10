@@ -6,6 +6,11 @@ export type Secrets = {
   NONCE_SECRET?: string
   /** One RPC URL per chain (name = rpcSecret in CHAINS). */
   RPC_URL_TTS?: string
+  /**
+   * Credential of the Napay Wallet server (SIP-015, >= 32 chars): `Authorization: Bearer <token>` on
+   * /auth/verify counts the sign-in limit per address instead of per IP. Unset: the service is off.
+   */
+  NAPAY_WALLET_SERVICE_TOKEN?: string
 }
 
 export type Role = 'admin' | 'user'
