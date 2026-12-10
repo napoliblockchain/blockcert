@@ -40,20 +40,47 @@ MetaMask resta disponibile per chi usa il sito di BlockCert.
 - **Napay Wallet (`poawallet`):** gran parte del lavoro. Nuova pagina, voce di menu, firma della certificazione e del messaggio di accesso, collegamento a BlockCert, indirizzo del contratto in configurazione, traduzioni e test.
 - **BlockCert:** modifiche piccole. Le funzioni necessarie esistono già: accesso con firma, creazione della richiesta, registrazione della transazione, controllo dello stato. Va adattato il limite di accessi (vedi note).
 - **Contratto e blockchain:** nessuna modifica.
-- **Coordinamento:** il wallet è seguito dagli agenti napay. Serve una SIP gemella nel repository napay, con la numerazione di quel progetto.
+- **Coordinamento:** il wallet è seguito dagli agenti napay. SIP gemella: napay-project `sip/SIP-047-certificazione-blockcert-dal-wallet.md`.
 
 ## Note implementative
 
-- **Dove sta la chiave:** nel browser dell'utente, cifrata. Oggi a ogni invio di TTS passa dal server del wallet, che la decifra e firma.
-- **Firma nel browser (prima di questa SIP):** la SIP-045 di napay sposta la firma nel browser. La certificazione va costruita su quella, per non far passare la chiave dal server e non scrivere la firma due volte.
-- **Limite di accessi:** BlockCert accetta 20 accessi al minuto per IP (SIP-002). Le richieste del wallet arrivano tutte dall'IP del suo server, quindi i soci condividerebbero il limite. Serve un riconoscimento del wallet come servizio fidato, con un limite per utente. Non basta fidarsi di un'intestazione con l'IP.
+- **Dove sta la chiave:** dal 2026-12-09 Napay Wallet tiene chiave e seed nel browser, cifrati, e firma gli invii di TTS nel browser (SIP-045 di napay, in produzione). Il server del wallet non vede più la chiave: riceve solo la firma, ricompone la transazione e controlla chi l'ha firmata. La certificazione usa lo stesso meccanismo.
+- **Stesso indirizzo di MetaMask:** i wallet nuovi o ripristinati usano il percorso standard BIP44. Lo stesso seed dà lo stesso indirizzo in Napay Wallet e in MetaMask, quindi lo stesso account BlockCert.
+- **Limite di accessi:** BlockCert accetta 20 accessi al minuto per IP (SIP-002). Le richieste del wallet arrivano tutte dall'IP del suo server, quindi i soci condividerebbero il limite. Serve un riconoscimento del wallet come servizio fidato, con un limite per indirizzo. Non basta fidarsi di un'intestazione con l'IP.
 - **Account:** BlockCert riconosce l'indirizzo. Chi crea un wallet nuovo, con un altro seed, avrà un altro account.
-- **Numero progressivo delle transazioni:** certificazioni e invii di TTS partono dallo stesso indirizzo. Vanno gestiti insieme per non bloccarsi a vicenda.
+- **Numero progressivo delle transazioni:** certificazioni e invii di TTS partono dallo stesso indirizzo. Il wallet assegna il numero a entrambe dallo stesso punto, così non si bloccano a vicenda.
 
 **Alternative scartate:**
 - **Passare dal sito di BlockCert al wallet e tornare indietro:** su iPhone l'app installata nella schermata Home ha una memoria separata da Safari. Il wallet aperto da Safari non troverebbe la chiave.
 - **WalletConnect:** funzionerebbe con qualunque sito, ma richiede un servizio esterno e molto più lavoro.
-- **Importare il seed di Napay Wallet in MetaMask:** abitua gli utenti a copiare il seed altrove.
+- **Importare il seed di Napay Wallet in MetaMask:** con BIP44 funziona (stesso indirizzo), ma abitua gli utenti a copiare il seed altrove. Resta possibile per chi lo sceglie, non è la strada proposta.
+
+## Impostazione - 2026-12-10
+
+SIP gemella nel wallet: napay-project `sip/SIP-047-certificazione-blockcert-dal-wallet.md`. Lì il dettaglio del lavoro sul wallet.
+
+**Chi parla con BlockCert.** Il server del wallet, non il browser. Dal browser del wallet le chiamate a BlockCert sarebbero tra siti diversi: il cookie di sessione di BlockCert (`SameSite=Lax`) non verrebbe inviato e la Content-Security-Policy del wallet lo vieta. Il browser fa solo ciò che richiede la chiave: firma il messaggio di accesso e la transazione, dopo averli controllati.
+
+**Flusso.**
+1. Accesso: il server del wallet chiede a BlockCert il messaggio di accesso (`/auth/nonce`). Il browser controlla che riguardi BlockCert, l'indirizzo dell'utente e la chain 2118, poi lo firma. Il server lo invia a `/auth/verify` e tiene la sessione BlockCert lato server, legata all'utente del wallet (8 ore).
+2. Richiesta: l'impronta SHA-256 si calcola nel browser; il server crea la richiesta (`POST /certifications`) con titolo, tipo e impronta.
+3. Transazione: BlockCert restituisce la chiamata `certify` (`/certifications/:id/tx`). Il server del wallet aggiunge numero progressivo e gas. Il browser controlla contratto (quello configurato nel wallet, non quello della risposta), valore zero, rete e dati uguali a `certify` con l'impronta calcolata sul dispositivo, poi firma.
+4. Invio e registrazione: il server del wallet verifica il firmatario, invia la transazione al nodo e comunica l'hash a BlockCert (`/certifications/:id/submit`). Se BlockCert non risponde, il wallet conserva l'hash e riprova.
+5. Stato: `/certifications/:id/check` e link alla verifica pubblica.
+
+**Lavoro in BlockCert (passo B1, piccolo).**
+- Riconoscere Napay Wallet come servizio fidato: credenziale segreta del wallet (non un'intestazione con l'IP), configurata come segreto del Worker, ruotabile.
+- Con la credenziale valida, limite degli accessi per indirizzo invece che per IP; senza, tutto come oggi.
+- Elenco dei tipi documento in JSON, oppure solo il tipo "Generic" (decisione 2).
+- Test: accesso con e senza credenziale, credenziale errata, limite per indirizzo, MetaMask invariato.
+
+Le altre funzioni (richiesta, transazione, registrazione, stato) restano come sono.
+
+**Decisioni per l'utente.**
+1. Server del wallet come client di BlockCert (proposta) oppure browser diretto, che richiederebbe CORS e cookie tra siti in BlockCert.
+2. Tipo documento: solo "Generic" nel primo rilascio (proposta) oppure scelta tra i tipi dell'utente.
+3. Storico delle certificazioni: elenco nel wallet con link a BlockCert (proposta) oppure solo link a BlockCert.
+4. Seconda fase (attestato PDF, accesso al sito da computer con QR): rimandata dopo il primo rilascio (proposta).
 
 ## Verifica repository
 
