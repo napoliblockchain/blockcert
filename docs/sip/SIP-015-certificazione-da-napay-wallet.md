@@ -100,6 +100,10 @@ Rilascio: generare la credenziale (`openssl rand -hex 32`), `wrangler secret put
 nell'ambiente di produzione, poi il deploy. Lo stesso valore andrà nella configurazione privata del wallet
 (passo W1). Senza segreto il servizio resta spento e MetaMask funziona come oggi.
 
+In produzione dal 2026-12-10: segreto caricato, Worker versione `487fd0eb`. Verificato da fuori: messaggio di
+accesso emesso come prima, credenziale errata rifiutata (401), credenziale del wallet accettata e firma falsa
+rifiutata da SIWE. Lato wallet (SIP-047 di napay-project) W1 è unito e W2 è pronto; si rilasciano insieme a W3.
+
 ## Verifica repository
 
 - Da compilare a lavoro concluso.
