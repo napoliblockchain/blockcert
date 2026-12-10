@@ -1,6 +1,6 @@
 # SIP-015 — Certificare da Napay Wallet, senza MetaMask
 
-- Stato: 📋 Aperto
+- Stato: 🔄 In corso
 - Area: Certificazione / Wallet
 - Segnalato: 2026-12-03
 
@@ -71,16 +71,19 @@ SIP gemella nel wallet: napay-project `sip/SIP-047-certificazione-blockcert-dal-
 **Lavoro in BlockCert (passo B1, piccolo).**
 - Riconoscere Napay Wallet come servizio fidato: credenziale segreta del wallet (non un'intestazione con l'IP), configurata come segreto del Worker, ruotabile.
 - Con la credenziale valida, limite degli accessi per indirizzo invece che per IP; senza, tutto come oggi.
-- Elenco dei tipi documento in JSON, oppure solo il tipo "Generic" (decisione 2).
+- Tipo documento: il wallet usa "Generic" (decisione 2), già disponibile a tutti; nessuna modifica.
 - Test: accesso con e senza credenziale, credenziale errata, limite per indirizzo, MetaMask invariato.
 
 Le altre funzioni (richiesta, transazione, registrazione, stato) restano come sono.
 
-**Decisioni per l'utente.**
-1. Server del wallet come client di BlockCert (proposta) oppure browser diretto, che richiederebbe CORS e cookie tra siti in BlockCert.
-2. Tipo documento: solo "Generic" nel primo rilascio (proposta) oppure scelta tra i tipi dell'utente.
-3. Storico delle certificazioni: elenco nel wallet con link a BlockCert (proposta) oppure solo link a BlockCert.
-4. Seconda fase (attestato PDF, accesso al sito da computer con QR): rimandata dopo il primo rilascio (proposta).
+**Decisioni utente - 2026-12-10.**
+1. Il server del wallet è il client di BlockCert; il browser non chiama BlockCert.
+2. Solo il tipo "Generic" nel primo rilascio: niente elenco dei tipi in JSON per ora.
+3. Nel wallet solo il link alle certificazioni su BlockCert, nessuno storico nel wallet.
+4. Una sola operazione firmata alla volta per utente, tra invii di TTS e certificazioni.
+5. Attestato PDF e accesso da computer con QR dopo il primo rilascio.
+
+Si parte dal passo B1.
 
 ## Verifica repository
 

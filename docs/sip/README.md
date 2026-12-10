@@ -21,7 +21,7 @@ Ogni SIP ha un ID progressivo, un titolo, un'area e uno stato. La scheda complet
 | [SIP-012](SIP-012-deploy-cloudflare.md) | Deploy su Cloudflare | Deploy | ✅ Completato |
 | [SIP-013](SIP-013-attestato-pdf.md) | Attestato PDF della certificazione | Certificazione / Verifica | ✅ Completato |
 | [SIP-014](SIP-014-ricerca-certificazioni.md) | Ricerca delle certificazioni | Certificazione | ✅ Completato |
-| [SIP-015](SIP-015-certificazione-da-napay-wallet.md) | Certificare da Napay Wallet, senza MetaMask | Certificazione / Wallet | 📋 Aperto |
+| [SIP-015](SIP-015-certificazione-da-napay-wallet.md) | Certificare da Napay Wallet, senza MetaMask | Certificazione / Wallet | 🔄 In corso |
 
 ## Decisioni prese
 
